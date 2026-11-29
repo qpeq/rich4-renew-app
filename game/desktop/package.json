@@ -2,7 +2,7 @@
   "name": "rich4-desktop",
   "productName": "大富翁4",
   "version": "0.0.0",
-  "description": "大富翁4 重制版（Windows / macOS）",
+  "description": "大富翁4 重制版（Windows / macOS / Linux）",
   "main": "main.cjs",
   "private": true,
   "author": "taoo",

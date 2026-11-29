@@ -22,7 +22,7 @@ import { nearestTo, pickInDirection, readingOrder, type Dir, type Rect } from '.
 import { audio } from './audio';
 import './pad.css';
 
-type Action = Dir | 'confirm' | 'back' | 'next' | 'prev' | 'lb' | 'rb' | 'lt' | 'rt' | 'x' | 'y' | 'start' | 'select' | 'recentre' | 'top' | 'panel' | 'roll' | 'look';
+type Action = Dir | 'confirm' | 'back' | 'next' | 'prev' | 'lb' | 'rb' | 'lt' | 'rt' | 'x' | 'y' | 'start' | 'select' | 'recentre' | 'top' | 'panel' | 'roll' | 'look' | 'space';
 type Source = 'pad' | 'key' | 'native';
 
 // ---------------------------------------------------------------- what can take the focus
@@ -480,6 +480,11 @@ function act(a: Action, src: Source) {
   const wasShown = shown;
   show();
   const ctx = context();
+  // Space: the dice on the board, YES / OK in a box (whatever has the focus); elsewhere 確定 as Enter.
+  if (a === 'space') {
+    if (spaceKey(ctx)) return;
+    a = 'confirm';
+  }
 
   // A pick on the map: the cursor goes between the glowing choices.
   if (ctx.picking && ctx.view) {
@@ -621,6 +626,31 @@ function act(a: Action, src: Source) {
   }
 }
 
+const SKIP_TEXT = /^(跳過|跳过|快轉|快转)/;
+/** An animation's skip button on the top layer (a scene's lone button is kept in ctx.skip, not among the choices). */
+function skipButton(ctx: Ctx): HTMLElement | null {
+  if (ctx.skip && SKIP_TEXT.test(words(ctx.skip))) return ctx.skip;
+  return ctx.cands.find(c => SKIP_TEXT.test(words(c.el)) && !disabled(c.el))?.el ?? null;
+}
+
+/**
+ * Space (the keyboard): an animation's 跳過 button, else a box's YES / OK button (YES 是, 確定, 買 …: `.candy.yes`), else GO when it is up (the dice
+ * roll at the count set). False: nothing of the kind on screen — Space is then 確定, as Enter. Not while a target is
+ * picked on the map, the map is looked round or a mini game's canvas has the pointer: there it is 確定 as before.
+ */
+function spaceKey(ctx: Ctx): boolean {
+  if ((ctx.picking && ctx.view) || looking || (ctx.canvas && !ctx.cands.length)) return false;
+  // an animation's 跳過 / 快轉 button (the month's bank report, 鬥雞 …): the whole animation is skipped, as Esc does
+  const skip = skipButton(ctx);
+  if (skip) { activate(skip); return true; }
+  const yes = ctx.cands.find(c => c.el.matches('.candy.yes, [data-go]') && !disabled(c.el) && onTop(c.el))?.el;
+  if (yes) { setFocus(yes, ctx); activate(yes); return true; }
+  if (ctx.root) return false;
+  const go = document.querySelector<HTMLElement>('.go:not([hidden]) .go-hit');
+  if (go && onTop(go)) { setFocus(go, ctx); activate(go); return true; }
+  return false;
+}
+
 function moveCursor(dx: number, dy: number) {
   if (!cursor) return;
   const r = cursor.on.getBoundingClientRect();
@@ -681,8 +711,10 @@ function hintText(): string {
   if (!focus) return `${k(n.a)}繼續 ${k(n.b)}跳過`;
   if (ps && focus?.closest('.go')) return `${k('←→')}骰子數 ${k('○')}${k('□')}出發 ${k('△')}工具列 ${k('✕')}資產欄 ${k('L1')}${k('R1')}旋轉 ${k('R3')}看地圖`;
   if (ps && (focus?.closest('.toolbar') || focus?.matches('.pp-tab'))) return `${k('←→')}選 ${k('○')}開啟 ${k('△')}工具列 ${k('✕')}資產欄 ${k('□')}擲骰`;
+  if (source === 'key' && focus?.closest('.go')) return `${k('←→')}骰子數 ${k('Space')}擲骰 ${k(n.lb)}${k(n.rb)}工具列 ${k(n.lt)}${k(n.rt)}旋轉 ${k(n.rs)}看地圖 ${k(n.x)}回到角色`;
   if (focus?.closest('.go')) return `${k('←→')}骰子數 ${k(n.a)}出發 ${k(n.lb)}${k(n.rb)}工具列 ${k(n.lt)}${k(n.rt)}旋轉 ${k(n.rs)}看地圖 ${k(n.x)}回到角色`;
   if (focus?.closest('.toolbar')) return `${k(n.a)}開啟 ${k(n.lb)}${k(n.rb)}工具列 ${k(n.start)}系統`;
+  if (source === 'key') return `${k('Enter')}選擇 ${k('Space')}是／確定 ${k('Esc')}否／取消`;
   return `${k(n.a)}確定 ${k(n.b)}返回`;
 }
 
@@ -836,7 +868,7 @@ function wake() { if (!raf) raf = requestAnimationFrame(loop); }
 
 const KEYS: Record<string, Action> = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-  Enter: 'confirm', ' ': 'confirm', Escape: 'back', Backspace: 'back',
+  Enter: 'confirm', ' ': 'space', Escape: 'back', Backspace: 'back',
   Tab: 'next', PageUp: 'lb', PageDown: 'rb', Home: 'recentre', c: 'recentre', C: 'recentre', m: 'y', M: 'y', i: 'select', I: 'select', F10: 'start',
 };
 

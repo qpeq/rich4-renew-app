@@ -1,4 +1,4 @@
-# 大富翁4 电脑版（Windows / macOS）
+# 大富翁4 电脑版（Windows / macOS / Linux）
 
 同一份网页版（`game/dist`，和手机 App 一样的素材）装进 Electron 视窗；游戏从自己的 `app://` 网址载入，存档在 App 自己的浏览器储存（IndexedDB）里，派对模式照常联机。
 
@@ -8,6 +8,9 @@
     RICH4_DIST=… RICH4_DESKTOP_OUT=… npx electron-builder --config electron-builder.config.cjs --mac dir --universal
     codesign --force --deep --sign - <输出>/mac-universal/Rich4.app       # ad-hoc 签名（M 芯片要求）
     hdiutil create … -format UDZO rich4-<版本>-mac.dmg                      # 加一个 /Applications 链接
+    RICH4_DIST=… RICH4_DESKTOP_OUT=… npx electron-builder --config electron-builder.config.cjs --linux AppImage --x64
+
+Linux 版是一个 AppImage：`chmod +x rich4-<版本>-linux-x86_64.AppImage` 后直接打开（需要 FUSE 2，多数发行版已装）。存档在 AppImage 旁边的 save 资料夹，写不进去时放在 `~/.config/大富翁4/save`。
 
 没有 Apple 开发者 ID 公证：第一次打开 Mac 版要「右键 → 打开」；Windows 版没有签名，SmartScreen 提示时点「更多信息 → 仍要执行」。
 `RICH4_SHOT=图.png`（加 `RICH4_CLICK`、`RICH4_SHOT2`）可以不用手测试：等几秒截图后自动关闭。

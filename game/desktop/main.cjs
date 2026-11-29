@@ -1,4 +1,4 @@
-// 大富翁4 for Windows and macOS (the user 2026-10-20): the same web build (../dist) in an Electron window.
+// 大富翁4 for Windows, macOS and Linux (the user 2026-10-20): the same web build (../dist) in an Electron window.
 // The game is served from its own app:// origin (fetch of the maps' JSON and the art works, unlike file://), saves live
 // in the browser storage of the app's profile (IndexedDB, as on the web), 派對模式's WebRTC works as in Chrome.
 const { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } = require('electron');
@@ -67,8 +67,10 @@ function writable(dir) {
 function savesDir() {
   if (saveDir) return saveDir;
   const exe = process.execPath;
+  // (Linux AppImage: the app runs from a read-only mount; the game folder is the one holding the .AppImage file)
   const game = !app.isPackaged || process.env.RICH4_USER_DATA ? null
-    : process.platform === 'darwin' ? (exe.includes('/AppTranslocation/') ? null : join(exe, '..', '..', '..', '..')) : dirname(exe);
+    : process.platform === 'darwin' ? (exe.includes('/AppTranslocation/') ? null : join(exe, '..', '..', '..', '..'))
+    : process.platform === 'linux' && process.env.APPIMAGE ? dirname(process.env.APPIMAGE) : dirname(exe);
   const here = game ? join(game, 'save') : null;
   saveDir = here && writable(here) ? here : join(app.getPath('userData'), 'save');
   fs.mkdirSync(saveDir, { recursive: true });
@@ -97,6 +99,8 @@ function createWindow() {
   const win = new BrowserWindow({
     width: size ? Number(size[1]) : 1280, height: size ? Number(size[2]) : 800, useContentSize: !!size,
     minWidth: size ? 200 : 800, minHeight: size ? 200 : 500, backgroundColor: '#0b2427', title: '大富翁4',
+    // Linux: the window's own icon (Windows and macOS take it from the executable / the bundle)
+    ...(process.platform === 'linux' ? { icon: join(__dirname, 'build', 'icon.png') } : {}),
     // (allowRunningInsecureContent: 局域網房間 — another PC's room on the network is plain ws:// / http://, lan-find.ts)
     autoHideMenuBar: true, webPreferences: { contextIsolation: true, sandbox: true, allowRunningInsecureContent: true, preload: join(__dirname, 'preload.cjs') },
   });

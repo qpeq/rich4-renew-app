@@ -583,7 +583,7 @@ export function openParty(d: PartyDeps): void {
     show('局域網房間', `<p class="pt-lead">和同一個 Wi-Fi 的朋友一起玩，不用外網，外面的人進不來</p>${note}
       ${desktopLan() ? '<div class="pt-menu"><button class="candy yes" data-a="lanhost">這台電腦開房<small>朋友在 App 裡就搜得到</small></button></div><div class="pt-sec">或者加入別人的房間</div>'
         // (the user 2026-11-15: say it — a phone cannot open the room, only the PC versions can)
-        : '<p class="pt-note pt-lanwho">手機不能開局域網房間：要用 <b>Windows 或 Mac 版</b>的遊戲開房，手機在這裡加入。</p>'}
+        : '<p class="pt-note pt-lanwho">手機不能開局域網房間：要用 <b>電腦版（Windows／Mac／Linux）</b>的遊戲開房，手機在這裡加入。</p>'}
       <div class="pt-lanlist"></div>
       <div class="pt-lanjoin"><input class="pt-input" name="code" placeholder="或輸入房間碼" inputmode="numeric" maxlength="8" autocomplete="off"><button class="candy yes" data-a="lancode">加入</button></div>
       <details class="pt-lanman"><summary>搜不到？手動輸入電腦上顯示的地址</summary><input class="pt-input" name="addr" placeholder="例如 192.168.1.5:8842" value="${esc(last)}" inputmode="url" autocomplete="off"></details>
@@ -626,7 +626,7 @@ export function openParty(d: PartyDeps): void {
     let gone = false;
     show('私服房間', `<p class="pt-lead">不走官方聯機：同一個 Wi-Fi 一起玩，或連到玩家自己架的私服</p>${note}
       <div class="pt-menu">
-        ${lanSupported() ? `<button class="candy opt" data-a="lanroom">局域網房間<small>${desktopLan() ? '這台電腦開房，或加入同一個 Wi-Fi 裡電腦的房間' : '加入同一個 Wi-Fi 裡 Windows／Mac 版開的房間'}</small></button>` : ''}
+        ${lanSupported() ? `<button class="candy opt" data-a="lanroom">局域網房間<small>${desktopLan() ? '這台電腦開房，或加入同一個 Wi-Fi 裡電腦的房間' : '加入同一個 Wi-Fi 裡電腦版開的房間'}</small></button>` : ''}
         ${srvOK ? `<button class="candy yes" data-a="mysrv">私服房間<small class="pt-mailsum">連到自己或朋友架的私服，輸入地址或選連過的</small></button>
         <button class="candy opt" data-a="pubsrv">私服列表<small>大家公開的私服，按連線速度排好，可以收藏</small></button>`
         : '<p class="pt-note pt-lanwho">這個版本還不能連私服：請到下載頁安裝最新版本</p>'}

@@ -1,4 +1,4 @@
-// electron-builder for 大富翁4 on Windows / macOS (scripts/desktop.mjs). The game's build (RICH4_DIST, the same dist/ as the
+// electron-builder for 大富翁4 on Windows / macOS / Linux (scripts/desktop.mjs). The game's build (RICH4_DIST, the same dist/ as the
 // phone apps, ~1.6 GB of art) goes in as plain resources next to the app, not into the asar.
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
@@ -13,7 +13,7 @@ module.exports = {
   copyright: 'Rich4 remake',
   extraMetadata: { version },
   directories: { output: process.env.RICH4_DESKTOP_OUT || join(__dirname, 'out'), buildResources: 'build' },
-  files: ['main.cjs', 'preload.cjs', 'lan-relay.cjs', 'package.json', 'node_modules/ws/**'],
+  files: ['main.cjs', 'preload.cjs', 'lan-relay.cjs', 'package.json', 'build/icon.png', 'node_modules/ws/**'],
   extraResources: [{ from: process.env.RICH4_DIST || join(__dirname, '..', 'dist'), to: 'dist' }],
   asar: true,
   compression: 'store',            // the art is WebP / MP3 already: nothing to gain, much time to lose
@@ -21,4 +21,6 @@ module.exports = {
   mac: { target: [{ target: 'dir', arch: ['universal'] }], category: 'public.app-category.board-games', icon: 'build/icon.png',
          identity: null, hardenedRuntime: false, gatekeeperAssess: false, x64ArchFiles: '**/*' },
   win: { target: [{ target: 'zip', arch: ['x64'] }], icon: 'build/icon.ico', signAndEditExecutable: false },
+  // Linux: one AppImage (runs on any distribution with FUSE; chmod +x and open it); `--linux dir` for an unpacked folder.
+  linux: { target: [{ target: 'AppImage', arch: ['x64'] }], icon: 'build/icon.png', category: 'Game', artifactName: 'rich4-${version}-linux-${arch}.${ext}' },
 };
