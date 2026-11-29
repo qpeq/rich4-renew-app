@@ -96,7 +96,8 @@ function store(): Store | null {
 const text = async (s: Store, n: string) => { const b = await s.read(n); return b ? new TextDecoder().decode(b).trim() : null; };
 
 /** Whether this app can update itself (the phone apps and the desktop app; the web page is always the newest). */
-export const canUpdate = () => store() !== null;
+// This fork has no online update: no update check, no 檢查更新 or version picker.
+export const canUpdate = () => false;
 
 // ------------------------------------------------------------------ what the server and the app have
 
@@ -122,7 +123,8 @@ const installed = () => (own ??= getJson<Manifest>(new URL('update-base.json', t
  * installs (1.2 was never offered to 1.1 by the online update) and reads latest-2.json (publish-update.mjs).
  */
 export const LATEST_FILE = 'latest-2.json';
-export const fetchLatest = () => getJson<Latest>(`${base()}/${LATEST_FILE}`);
+// This fork never asks the update server: no newer version is ever known, so nothing is offered.
+export const fetchLatest = async (): Promise<Latest | null> => null;
 
 let checked: { at: number; p: Promise<UpdateState> } | null = null;
 /** Whether a newer version is there and how it can be had (asked again after a minute). */

@@ -28,8 +28,9 @@ public class MainActivity extends BridgeActivity {
         // Issue #39: the web view sizes the page's words by the phone's font size setting (larger on many phones), so
         // the game's fixed layouts overflowed and buttons went off the screen. The game sets its own sizes.
         if (bridge != null && bridge.getWebView() != null) bridge.getWebView().getSettings().setTextZoom(100);
-        // 在線更新 (UpdateClient): a downloaded newer version's files first. Set before the page's first request.
-        if (bridge != null) bridge.setWebViewClient(new UpdateClient(bridge, this));
+        // No online update in this fork: UpdateClient is not installed, and a version an earlier install downloaded
+        // (files/rich4-update) is deleted, so the app always runs its own files.
+        deleteTree(new java.io.File(getFilesDir(), "rich4-update"));
         // Issue #7 (「安卓版經常出現讀取存檔失敗，然後閃退」, HarmonyOS 4.2): when the system kills the web view's renderer
         // (out of memory, often while a big map loads), Android closes the whole app unless the app handles it. The
         // game starts again at the title instead (the page notes a load that was cut off and says so there).
@@ -71,6 +72,12 @@ public class MainActivity extends BridgeActivity {
             return true;
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    private static void deleteTree(java.io.File f) {
+        java.io.File[] kids = f.listFiles();
+        if (kids != null) for (java.io.File k : kids) deleteTree(k);
+        f.delete();
     }
 
     /** Running on a TV (Android TV, Google TV, a TV box). */
